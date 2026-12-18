@@ -57,7 +57,7 @@ app.innerHTML = `
 
   <p class="footer-note">
     Paths are stylized teaching models for Xtreme Stadium geometry — not physics sims.
-    RYP uses the right-hand rule: roll/yaw positive toward +Z (shooter's right), pitch nose-up +.
+    RYP uses the right-hand rule: roll + tips toward +Z (right), yaw + turns toward −Z (left), pitch nose-up +.
     Shooter +Z is Extreme on B side and stall on X side.
   </p>
 `;
