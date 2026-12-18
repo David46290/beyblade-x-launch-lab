@@ -1,12 +1,14 @@
 /** Draw Xtreme-style stadium in stadium coords: x∈[-1,1], z∈[-1,1]. */
 
 export function createProjector(canvas, padding = 28) {
-  const w = canvas.clientWidth;
-  const h = canvas.clientHeight;
-  const size = Math.min(w, h) - padding * 2;
+  const w = Math.max(1, canvas.clientWidth);
+  const h = Math.max(1, canvas.clientHeight);
+  const size = Math.max(48, Math.min(w, h) - padding * 2);
   const ox = (w - size) / 2;
   const oy = (h - size) / 2;
 
+  // Map a slightly wider world so the shooter marker (+/-1.22) stays on-canvas.
+  const world = 1.35;
   return {
     w,
     h,
@@ -15,8 +17,8 @@ export function createProjector(canvas, padding = 28) {
       // x: B(-1)→X(+1) maps left→right
       // z: Extreme(-1)→Stall(+1) maps bottom→top
       return {
-        sx: ox + ((x + 1) / 2) * size,
-        sy: oy + ((1 - z) / 2) * size,
+        sx: ox + ((x + world) / (2 * world)) * size,
+        sy: oy + ((world - z) / (2 * world)) * size,
       };
     },
     stadiumRect: { ox, oy, size },
@@ -24,8 +26,7 @@ export function createProjector(canvas, padding = 28) {
 }
 
 export function drawStadium(ctx, proj, { side, landingZone, trail = [] }) {
-  const { w, h, toScreen, stadiumRect } = proj;
-  const { ox, oy, size } = stadiumRect;
+  const { w, h, toScreen } = proj;
 
   ctx.clearRect(0, 0, w, h);
 
@@ -36,20 +37,31 @@ export function drawStadium(ctx, proj, { side, landingZone, trail = [] }) {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
+  // Bowl extent in stadium coords (±1)
+  const tl = toScreen(-1, 1);
+  const br = toScreen(1, -1);
+  const bowlX = tl.sx;
+  const bowlY = tl.sy;
+  const bowlW = br.sx - tl.sx;
+  const bowlH = br.sy - tl.sy;
+  const bowlSize = Math.min(bowlW, bowlH);
+  const cx = bowlX + bowlW / 2;
+  const cy = bowlY + bowlH / 2;
+
   // Bowl floor
   const floor = ctx.createRadialGradient(
-    ox + size * 0.5,
-    oy + size * 0.52,
-    size * 0.08,
-    ox + size * 0.5,
-    oy + size * 0.5,
-    size * 0.55,
+    cx,
+    cy + bowlSize * 0.02,
+    Math.max(1, bowlSize * 0.08),
+    cx,
+    cy,
+    Math.max(2, bowlSize * 0.55),
   );
   floor.addColorStop(0, '#3d4f63');
   floor.addColorStop(0.55, '#2a3848');
   floor.addColorStop(1, '#1c2633');
 
-  roundRectPath(ctx, ox, oy, size, size, size * 0.18);
+  roundRectPath(ctx, bowlX, bowlY, bowlW, bowlH, bowlSize * 0.18);
   ctx.fillStyle = floor;
   ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.22)';
@@ -58,7 +70,7 @@ export function drawStadium(ctx, proj, { side, landingZone, trail = [] }) {
 
   // Inner ring
   ctx.beginPath();
-  ctx.ellipse(ox + size * 0.5, oy + size * 0.5, size * 0.28, size * 0.3, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, cy, bowlSize * 0.28, bowlSize * 0.3, 0, 0, Math.PI * 2);
   ctx.strokeStyle = 'rgba(232,238,246,0.12)';
   ctx.lineWidth = 1.5;
   ctx.stroke();
@@ -67,18 +79,18 @@ export function drawStadium(ctx, proj, { side, landingZone, trail = [] }) {
   drawRail(ctx, proj);
 
   // Extreme pocket (-Z)
-  drawPocket(ctx, toScreen(0, -0.92), size * 0.11, '#c45c3a', 'EXTREME');
+  drawPocket(ctx, toScreen(0, -0.92), bowlSize * 0.11, '#c45c3a', 'EXTREME');
 
   // Over finishes (approx)
-  drawPocket(ctx, toScreen(-0.72, -0.55), size * 0.07, '#6b7c8f', 'OVER');
-  drawPocket(ctx, toScreen(0.72, -0.55), size * 0.07, '#6b7c8f', 'OVER');
+  drawPocket(ctx, toScreen(-0.72, -0.55), bowlSize * 0.07, '#6b7c8f', 'OVER');
+  drawPocket(ctx, toScreen(0.72, -0.55), bowlSize * 0.07, '#6b7c8f', 'OVER');
 
   // Cat ears / stall shelves (+Z)
   drawCatEars(ctx, proj);
 
-  // Side labels
-  label(ctx, toScreen(-0.92, 0.05), 'B', side === 'B');
-  label(ctx, toScreen(0.92, 0.05), 'X', side === 'X');
+  // Side labels (inset from shooter marker)
+  label(ctx, toScreen(-0.82, 0.18), 'B', side === 'B');
+  label(ctx, toScreen(0.82, 0.18), 'X', side === 'X');
   label(ctx, toScreen(0, 0.92), '+Z STALL', false, 11);
   label(ctx, toScreen(0, -0.78), '−Z', false, 11);
 
@@ -158,8 +170,10 @@ function drawRail(ctx, proj) {
 }
 
 function drawCatEars(ctx, proj) {
-  const { toScreen, stadiumRect } = proj;
-  const r = stadiumRect.size * 0.055;
+  const { toScreen } = proj;
+  const tl = toScreen(-1, 1);
+  const br = toScreen(1, -1);
+  const r = Math.min(br.sx - tl.sx, br.sy - tl.sy) * 0.055;
   const left = toScreen(-0.22, 0.82);
   const right = toScreen(0.22, 0.82);
   for (const p of [left, right]) {
@@ -230,9 +244,10 @@ function drawZoneBands(ctx, proj, side, landingZone) {
 
 function drawShooter(ctx, proj, side) {
   const { toScreen } = proj;
-  const p = toScreen(side === 'B' ? -1.05 : 1.05, 0);
+  // Sit outside the bowl so YOU does not collide with B/X side labels.
+  const p = toScreen(side === 'B' ? -1.22 : 1.22, 0);
   ctx.beginPath();
-  ctx.arc(p.sx, p.sy, 10, 0, Math.PI * 2);
+  ctx.arc(p.sx, p.sy, 11, 0, Math.PI * 2);
   ctx.fillStyle = '#f0a030';
   ctx.fill();
   ctx.fillStyle = '#1a2332';
@@ -242,10 +257,10 @@ function drawShooter(ctx, proj, side) {
   ctx.fillText('YOU', p.sx, p.sy);
 
   // +X arrow toward center
-  const tip = toScreen(side === 'B' ? -0.72 : 0.72, 0);
+  const tip = toScreen(side === 'B' ? -0.78 : 0.78, 0);
   arrow(ctx, p.sx, p.sy, tip.sx, tip.sy, '#e8eef6');
   // +Z arrow
-  const zTip = toScreen(side === 'B' ? -1.05 : 1.05, 0.35);
+  const zTip = toScreen(side === 'B' ? -1.22 : 1.22, 0.42);
   arrow(ctx, p.sx, p.sy, zTip.sx, zTip.sy, '#7fd4de');
 }
 
