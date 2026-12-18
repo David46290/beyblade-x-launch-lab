@@ -38,7 +38,7 @@ app.innerHTML = `
       <span><i class="swatch bey"></i> Bey / trail</span>
       <span><i class="swatch rail"></i> On rail / dash</span>
       <span><i class="swatch stall"></i> Stall / park</span>
-      <span>Orange YOU = shooter · teal tick = +Z</span>
+      <span>Orange YOU = shooter · teal arrow = shooter +Z</span>
     </div>
   </section>
 
@@ -57,7 +57,8 @@ app.innerHTML = `
 
   <p class="footer-note">
     Paths are stylized teaching models for Xtreme Stadium geometry — not physics sims.
-    RYP signs follow your frame: roll right +, yaw left +, pitch nose-up +.
+    RYP uses the right-hand rule: roll/yaw positive toward +Z (shooter's right), pitch nose-up +.
+    Shooter +Z is Extreme on B side and stall on X side.
   </p>
 `;
 
@@ -152,11 +153,15 @@ function syncPanels() {
     })
     .join('');
 
+  const zMeaning =
+    technique.side === 'B'
+      ? '<code>+Z</code> Extreme (your right) · <code>−Z</code> stall (your left)'
+      : '<code>+Z</code> stall (your right) · <code>−Z</code> Extreme (your left)';
   frameHelpEl.innerHTML = `
     Origin at shooter on the selected side.<br/>
-    <code>+X</code> into center · <code>+Y</code> sky · <code>+Z</code> stall (B-left / X-right) ·
-    <code>−Z</code> Extreme side.<br/>
-    Left/Middle/Right landing bands are drawn on your side edge.
+    <code>+X</code> into center · <code>+Y</code> sky · ${zMeaning}.<br/>
+    RYP positives follow the right-hand rule about those axes.
+    Left/Middle/Right landing bands are from your view on the side edge.
   `;
 }
 

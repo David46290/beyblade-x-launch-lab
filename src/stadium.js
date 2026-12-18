@@ -91,8 +91,14 @@ export function drawStadium(ctx, proj, { side, landingZone, trail = [] }) {
   // Side labels (inset from shooter marker)
   label(ctx, toScreen(-0.82, 0.18), 'B', side === 'B');
   label(ctx, toScreen(0.82, 0.18), 'X', side === 'X');
-  label(ctx, toScreen(0, 0.92), '+Z STALL', false, 11);
-  label(ctx, toScreen(0, -0.78), '−Z', false, 11);
+  // Shooter-frame Z flips by side: B +Z→Extreme, X +Z→Stall
+  if (side === 'B') {
+    label(ctx, toScreen(0, 0.92), '−Z STALL', false, 11);
+    label(ctx, toScreen(0, -0.78), '+Z EXT', false, 11);
+  } else {
+    label(ctx, toScreen(0, 0.92), '+Z STALL', false, 11);
+    label(ctx, toScreen(0, -0.78), '−Z EXT', false, 11);
+  }
 
   // Zone bands for selected side
   drawZoneBands(ctx, proj, side, landingZone);
@@ -259,8 +265,11 @@ function drawShooter(ctx, proj, side) {
   // +X arrow toward center
   const tip = toScreen(side === 'B' ? -0.78 : 0.78, 0);
   arrow(ctx, p.sx, p.sy, tip.sx, tip.sy, '#e8eef6');
-  // +Z arrow
-  const zTip = toScreen(side === 'B' ? -1.22 : 1.22, 0.42);
+  // +Z arrow: B → Extreme (down), X → Stall (up)
+  const zTip = toScreen(
+    side === 'B' ? -1.22 : 1.22,
+    side === 'B' ? -0.42 : 0.42,
+  );
   arrow(ctx, p.sx, p.sy, zTip.sx, zTip.sy, '#7fd4de');
 }
 
