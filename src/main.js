@@ -49,7 +49,7 @@ app.innerHTML = `
       <p class="note" id="aim"></p>
     </article>
     <article class="card">
-      <h2>Launcher RYP <span class="badge">shooter frame</span></h2>
+      <h2>Launcher RYP <span class="badge">reflex sight</span></h2>
       <div class="ryp" id="ryp"></div>
       <p class="coords note" id="frameHelp"></p>
     </article>
@@ -57,7 +57,7 @@ app.innerHTML = `
 
   <p class="footer-note">
     Paths are stylized teaching models for Xtreme Stadium geometry — not physics sims.
-    RYP uses the right-hand rule: roll + tips toward +Z (right), yaw + turns toward −Z (left), pitch nose-up +.
+    RYP sight: roll on the circle (CW +), yaw on the horizontal (left +), pitch on the vertical (down +).
     Shooter +Z is Extreme on B side and stall on X side.
   </p>
 `;
@@ -132,26 +132,7 @@ function syncPanels() {
   `;
   aimEl.textContent = technique.aimNote;
 
-  const f = formatRyp(technique.ryp);
-  rypEl.innerHTML = ['roll', 'yaw', 'pitch']
-    .map((axis) => {
-      const v = technique.ryp[axis];
-      const pct = Math.max(-40, Math.min(40, v));
-      const width = Math.abs(pct) * 1.15;
-      const left = pct >= 0 ? 50 : 50 - width;
-      return `
-        <div class="ryp-row">
-          <strong>${axis}</strong>
-          <div>
-            <div class="bar" title="${f[axis]}">
-              <i></i>
-              <b style="left:${left}%;width:${width}%"></b>
-            </div>
-            <div class="note" style="margin:4px 0 0">${f[axis]}</div>
-          </div>
-        </div>`;
-    })
-    .join('');
+  rypEl.innerHTML = renderRypSight(technique.ryp);
 
   const zMeaning =
     technique.side === 'B'
@@ -162,6 +143,78 @@ function syncPanels() {
     <code>+X</code> into center · <code>+Y</code> sky · ${zMeaning}.<br/>
     RYP positives follow the right-hand rule about those axes.
     Left/Middle/Right landing bands are from your view on the side edge.
+  `;
+}
+
+/** Reflex-sight RYP: circle=roll, horizontal=yaw (left+), vertical=pitch (down+). */
+function renderRypSight(ryp) {
+  const clamp = (v, max = 40) => Math.max(-max, Math.min(max, v));
+  const roll = clamp(ryp.roll);
+  const yaw = clamp(ryp.yaw);
+  const pitch = clamp(ryp.pitch);
+  const f = formatRyp(ryp);
+
+  // Map ±40° onto reticle travel (px in viewBox units).
+  const travel = 34;
+  const yawX = -((yaw / 40) * travel); // left = +
+  const pitchY = (pitch / 40) * travel; // down = +
+  // SVG rotate is clockwise-positive; +roll: top→Q1, bottom→Q3.
+  const rollDeg = roll;
+
+  return `
+    <div class="sight-wrap">
+      <svg class="sight" viewBox="0 0 200 200" role="img" aria-label="Roll yaw pitch reflex sight">
+        <defs>
+          <radialGradient id="sightGlass" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#f4f8fc"/>
+            <stop offset="70%" stop-color="#d9e4ef"/>
+            <stop offset="100%" stop-color="#b8c8da"/>
+          </radialGradient>
+        </defs>
+        <circle cx="100" cy="100" r="88" fill="url(#sightGlass)" stroke="#3d4f63" stroke-width="3"/>
+        <circle cx="100" cy="100" r="52" fill="none" stroke="#5a6b7d" stroke-width="1.5" stroke-dasharray="2 3" opacity="0.45"/>
+        <circle cx="100" cy="100" r="52" fill="none" stroke="#2a9aaa" stroke-width="2.5" class="roll-ring"/>
+
+        <!-- Crosshair -->
+        <line x1="100" y1="28" x2="100" y2="172" stroke="#1a2332" stroke-width="1.4" opacity="0.55"/>
+        <line x1="28" y1="100" x2="172" y2="100" stroke="#1a2332" stroke-width="1.4" opacity="0.55"/>
+        <circle cx="100" cy="100" r="2.5" fill="#1a2332"/>
+
+        <!-- Axis cues -->
+        <text x="22" y="96" class="sight-tag">Y+</text>
+        <text x="168" y="96" class="sight-tag">Y−</text>
+        <text x="104" y="24" class="sight-tag">P−</text>
+        <text x="104" y="186" class="sight-tag">P+</text>
+        <text x="100" y="14" text-anchor="middle" class="sight-tag roll-label">ROLL</text>
+
+        <!-- Roll diameter + endpoints (0° = vertical; +rotates CW) -->
+        <g transform="rotate(${rollDeg} 100 100)">
+          <line x1="100" y1="48" x2="100" y2="152" stroke="#d8891f" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.7"/>
+          <circle cx="100" cy="48" r="5.5" fill="#d8891f" stroke="#1a2332" stroke-width="1"/>
+          <circle cx="100" cy="152" r="5.5" fill="#d8891f" stroke="#1a2332" stroke-width="1"/>
+        </g>
+
+        <!-- Yaw bead on horizontal -->
+        <g transform="translate(${yawX} 0)">
+          <rect x="94" y="94" width="12" height="12" rx="2" fill="#2a9aaa" stroke="#1a2332" stroke-width="1"
+            transform="rotate(45 100 100)"/>
+        </g>
+
+        <!-- Pitch bead on vertical -->
+        <g transform="translate(0 ${pitchY})">
+          <rect x="94" y="94" width="12" height="12" rx="2" fill="#c45c3a" stroke="#1a2332" stroke-width="1"
+            transform="rotate(45 100 100)"/>
+        </g>
+      </svg>
+      <ul class="sight-readout">
+        <li><span class="dot roll"></span><strong>Roll</strong> ${f.roll}</li>
+        <li><span class="dot yaw"></span><strong>Yaw</strong> ${f.yaw}</li>
+        <li><span class="dot pitch"></span><strong>Pitch</strong> ${f.pitch}</li>
+      </ul>
+      <p class="sight-key note">
+        Circle ends = roll (CW +) · horizontal bead = yaw (left +) · vertical bead = pitch (down +).
+      </p>
+    </div>
   `;
 }
 

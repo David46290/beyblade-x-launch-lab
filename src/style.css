@@ -243,42 +243,83 @@ canvas {
   gap: 8px;
 }
 
-.ryp-row {
+.sight-wrap {
   display: grid;
-  grid-template-columns: 64px 1fr;
+  gap: 10px;
+  justify-items: center;
+}
+
+.sight {
+  width: min(100%, 280px);
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 4px 12px rgba(26, 35, 50, 0.12));
+}
+
+.sight-tag {
+  font-size: 9px;
+  font-weight: 700;
+  fill: #5a6b7d;
+  font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+}
+
+.sight-tag.roll-label {
+  fill: #b56c10;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.sight-readout {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  gap: 6px;
+}
+
+.sight-readout li {
+  display: grid;
+  grid-template-columns: 14px auto 1fr;
   gap: 8px;
-  align-items: center;
+  align-items: baseline;
+  font-size: 0.82rem;
+  color: var(--muted);
 }
 
-.ryp-row strong {
-  font-size: 0.85rem;
+.sight-readout strong {
+  color: var(--ink);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
-.bar {
+.sight-readout .dot {
+  width: 10px;
   height: 10px;
-  border-radius: 999px;
-  background: #e2eaf2;
-  overflow: hidden;
-  position: relative;
+  border-radius: 50%;
+  margin-top: 4px;
+  border: 1px solid #1a2332;
 }
 
-.bar > i {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--ink);
-  left: 50%;
-  transform: translateX(-50%);
-  opacity: 0.35;
+.sight-readout .dot.roll {
+  background: #d8891f;
+}
+.sight-readout .dot.yaw {
+  background: #2a9aaa;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+.sight-readout .dot.pitch {
+  background: #c45c3a;
+  border-radius: 2px;
+  transform: rotate(45deg);
 }
 
-.bar > b {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: var(--teal);
-  border-radius: 999px;
+.sight-key {
+  margin: 0;
+  text-align: center;
+  width: 100%;
 }
 
 .note {
