@@ -142,7 +142,7 @@ function syncPanels() {
     </div>
     <div>
       <dt>Landing</dt>
-      <dd>${renderLandingBands(landingAxes(technique.side, technique.path))}</dd>
+      <dd>${renderLandingBands(landingAxes(technique.side, technique.path), technique.side)}</dd>
     </div>
     <div>
       <dt>Stance</dt>
@@ -165,10 +165,13 @@ function syncPanels() {
   `;
 }
 
-function renderLandingBands(axes) {
+function renderLandingBands(axes, sideId) {
   if (!axes) return '';
-  const zCols = LANDING_BANDS;
+  // Shooter view: B side has +Z on the left, X side has +Z on the right.
+  const zCols = sideId === 'B' ? [...LANDING_BANDS].reverse() : LANDING_BANDS;
   const xRows = [...LANDING_BANDS].reverse();
+  const zLeft = sideId === 'B' ? 'stall / cat ears · +Z' : 'Extreme / over · −Z';
+  const zRight = sideId === 'B' ? 'Extreme / over · −Z' : 'stall / cat ears · +Z';
   const cells = xRows
     .map((x) =>
       zCols
@@ -190,12 +193,12 @@ function renderLandingBands(axes) {
           ${cells}
         </div>
         <span class="land-axis land-x-neg">−X</span>
-        <div class="land-player" aria-label="玩家位置">
-          ${zCols.map((z) => `<span class="${z === 'M' ? 'on' : ''}">${z === 'M' ? '玩家位置' : ''}</span>`).join('')}
+        <div class="land-player" aria-label="Player">
+          ${zCols.map((z) => `<span class="${z === 'M' ? 'on' : ''}">${z === 'M' ? 'Player' : ''}</span>`).join('')}
         </div>
         <div class="land-z-ends">
-          <span class="land-axis">Extreme / over · −Z</span>
-          <span class="land-axis">stall / cat ears · +Z</span>
+          <span class="land-axis">${zLeft}</span>
+          <span class="land-axis">${zRight}</span>
         </div>
       </div>
       <p class="land-hint">X ${axes.x} · ${axes.xHint}<br/>Z ${axes.z} · ${axes.zHint}</p>
