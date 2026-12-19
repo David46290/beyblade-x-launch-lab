@@ -6,7 +6,8 @@ import {
   getTechniqueOptions,
   getTechnique,
   formatRyp,
-  zoneHint,
+  landingAxes,
+  LANDING_BANDS,
 } from './techniques.js';
 
 const app = document.querySelector('#app');
@@ -120,10 +121,8 @@ function syncPanels() {
       <dd>${technique.label}</dd>
     </div>
     <div>
-      <dt>Landing zone</dt>
-      <dd>${technique.landingZone}
-        <span style="color:var(--muted)"> — ${zoneHint(technique.side, technique.landingZone)}</span>
-      </dd>
+      <dt>Landing</dt>
+      <dd>${renderLandingBands(landingAxes(technique.side, technique.path))}</dd>
     </div>
     <div>
       <dt>Stance</dt>
@@ -142,8 +141,27 @@ function syncPanels() {
     Origin at shooter on the selected side.<br/>
     <code>+X</code> into center · <code>+Y</code> sky · ${zMeaning}.<br/>
     RYP positives follow the right-hand rule about those axes.
-    Left/Middle/Right landing bands are from your view on the side edge.
+    Landing uses a separate frame: +X toward the opponent rail, +Z toward stall / cat ears.
   `;
+}
+
+function renderLandingBands(axes) {
+  if (!axes) return '';
+  const row = (axis, band, hint) => `
+    <div class="land-row">
+      <strong>${axis}</strong>
+      <div class="land-scale" aria-label="${axis} landing ${band}">
+        ${LANDING_BANDS.map(
+          (id) => `<span class="${id === band ? 'on' : ''}">${id}</span>`,
+        ).join('')}
+      </div>
+      <span class="land-hint">${band} · ${hint}</span>
+    </div>`;
+  return `
+    <div class="land">
+      ${row('X', axes.x, axes.xHint)}
+      ${row('Z', axes.z, axes.zHint)}
+    </div>`;
 }
 
 /** Reflex-sight RYP: circle=roll, horizontal=yaw (left+), vertical=pitch (up+). */
@@ -233,7 +251,6 @@ function render() {
   const trail = buildTrail(technique.path, Math.max(progress, 0.001));
   drawStadium(ctx, proj, {
     side: technique.side,
-    landingZone: technique.landingZone,
     trail,
   });
   const bey = samplePath(technique.path, progress);

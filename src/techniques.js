@@ -402,3 +402,54 @@ export function zoneHint(sideId, zone) {
   if (zone === 'Right') return 'Shooter +Z · stall / cat-ears';
   return 'Stadium mid (center bowl)';
 }
+
+/**
+ * Landing frame (same on B and X):
+ *   +X = toward the opponent rail
+ *   −X = toward your own rail
+ *   +Z = toward stall / cat ears
+ *   −Z = toward Extreme / over pocket
+ * N is Negative (the step between Middle and Extra Negative).
+ */
+export const LANDING_BANDS = ['XN', 'N', 'M', 'P', 'XP'];
+
+export function bandFor(value) {
+  if (value > 0.6) return 'XP';
+  if (value > 0.2) return 'P';
+  if (value >= -0.2) return 'M';
+  if (value >= -0.6) return 'N';
+  return 'XN';
+}
+
+export function landingAxes(sideId, path) {
+  const land = path?.[0];
+  if (!land) return null;
+  const x = sideId === 'B' ? land.x : -land.x;
+  const z = land.z;
+  return {
+    x: bandFor(x),
+    z: bandFor(z),
+    xHint: xBandHint(bandFor(x)),
+    zHint: zBandHint(bandFor(z)),
+  };
+}
+
+function xBandHint(band) {
+  return {
+    XP: 'almost on the opponent rail',
+    P: 'past center, toward the opponent rail',
+    M: 'around stadium center',
+    N: 'your half, clear of your rail',
+    XN: 'almost on your own rail',
+  }[band];
+}
+
+function zBandHint(band) {
+  return {
+    XP: 'almost at the cat ears / stall zone',
+    P: 'toward stall, clear of the ears',
+    M: 'mid bowl between stall and Extreme',
+    N: 'toward Extreme / over, clear of the pocket',
+    XN: 'almost at Extreme / over pocket',
+  }[band];
+}

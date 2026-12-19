@@ -25,7 +25,7 @@ export function createProjector(canvas, padding = 28) {
   };
 }
 
-export function drawStadium(ctx, proj, { side, landingZone, trail = [] }) {
+export function drawStadium(ctx, proj, { side, trail = [] }) {
   const { w, h, toScreen } = proj;
 
   ctx.clearRect(0, 0, w, h);
@@ -99,9 +99,6 @@ export function drawStadium(ctx, proj, { side, landingZone, trail = [] }) {
     label(ctx, toScreen(0, 0.92), '+Z STALL', false, 11);
     label(ctx, toScreen(0, -0.78), '−Z EXT', false, 11);
   }
-
-  // Zone bands for selected side
-  drawZoneBands(ctx, proj, side, landingZone);
 
   // Shooter marker
   drawShooter(ctx, proj, side);
@@ -210,42 +207,6 @@ function drawPocket(ctx, p, r, color, text) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, p.sx, p.sy);
-}
-
-function drawZoneBands(ctx, proj, side, landingZone) {
-  const { toScreen } = proj;
-  const xEdge = side === 'B' ? -0.78 : 0.78;
-  const zones =
-    side === 'B'
-      ? [
-          { id: 'Left', z0: 0.35, z1: 0.95 },
-          { id: 'Middle', z0: -0.35, z1: 0.35 },
-          { id: 'Right', z0: -0.95, z1: -0.35 },
-        ]
-      : [
-          { id: 'Left', z0: -0.95, z1: -0.35 },
-          { id: 'Middle', z0: -0.35, z1: 0.35 },
-          { id: 'Right', z0: 0.35, z1: 0.95 },
-        ];
-
-  for (const z of zones) {
-    const a = toScreen(xEdge, z.z1);
-    const b = toScreen(xEdge, z.z0);
-    const active = z.id === landingZone;
-    ctx.beginPath();
-    ctx.moveTo(a.sx, a.sy);
-    ctx.lineTo(b.sx, b.sy);
-    ctx.strokeStyle = active ? 'rgba(240,160,48,0.95)' : 'rgba(255,255,255,0.2)';
-    ctx.lineWidth = active ? 5 : 2;
-    ctx.lineCap = 'round';
-    ctx.stroke();
-
-    const mid = toScreen(xEdge + (side === 'B' ? -0.12 : 0.12), (z.z0 + z.z1) / 2);
-    ctx.fillStyle = active ? '#f0a030' : 'rgba(255,255,255,0.45)';
-    ctx.font = `${active ? 700 : 500} 10px "Segoe UI", system-ui, sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.fillText(z.id[0], mid.sx, mid.sy);
-  }
 }
 
 function drawShooter(ctx, proj, side) {

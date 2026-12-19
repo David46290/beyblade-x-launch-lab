@@ -322,6 +322,48 @@ canvas {
   width: 100%;
 }
 
+.land {
+  display: grid;
+  gap: 8px;
+}
+
+.land-row {
+  display: grid;
+  gap: 4px;
+}
+
+.land-row strong {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+.land-scale {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.land-scale span {
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 6px 0;
+  border-radius: 8px;
+  background: #e7eef5;
+  color: var(--muted);
+}
+
+.land-scale span.on {
+  background: #fff3df;
+  color: var(--amber-deep);
+  outline: 1px solid #f0a030;
+}
+
+.land-hint {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
 .note {
   margin: 10px 0 0;
   font-size: 0.9rem;
