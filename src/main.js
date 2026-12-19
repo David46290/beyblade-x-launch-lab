@@ -2,7 +2,6 @@ import './style.css';
 import { createProjector, drawStadium, drawBey } from './stadium.js';
 import { samplePath, buildTrail, createPlayer } from './animation.js';
 import {
-  SIDES,
   getTechniqueOptions,
   getTechnique,
   formatRyp,
@@ -20,8 +19,27 @@ app.innerHTML = `
 
   <section class="controls" aria-label="Launch controls">
     <div class="field">
-      <label for="side">Stadium side</label>
-      <select id="side"></select>
+      <span class="field-label" id="side-label">Stadium side</span>
+      <div class="side-toggle" role="group" aria-labelledby="side-label">
+        <button type="button" class="side-icon" data-side="B" aria-pressed="true" aria-label="B side">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <rect x="4" y="8" width="40" height="32" rx="10" fill="none" stroke="currentColor" stroke-width="2.5"/>
+            <path d="M24 8v32" stroke="currentColor" stroke-width="1.5" opacity="0.45"/>
+            <rect x="6" y="10" width="16" height="28" rx="8" fill="currentColor" opacity="0.9"/>
+            <text x="14" y="28" text-anchor="middle" font-size="12" font-weight="800" fill="#1a2332">B</text>
+          </svg>
+          <span>B side</span>
+        </button>
+        <button type="button" class="side-icon" data-side="X" aria-pressed="false" aria-label="X side">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <rect x="4" y="8" width="40" height="32" rx="10" fill="none" stroke="currentColor" stroke-width="2.5"/>
+            <path d="M24 8v32" stroke="currentColor" stroke-width="1.5" opacity="0.45"/>
+            <rect x="26" y="10" width="16" height="28" rx="8" fill="currentColor" opacity="0.9"/>
+            <text x="34" y="28" text-anchor="middle" font-size="12" font-weight="800" fill="#1a2332">X</text>
+          </svg>
+          <span>X side</span>
+        </button>
+      </div>
     </div>
     <div class="field">
       <label for="shot">Shot technique</label>
@@ -63,21 +81,15 @@ app.innerHTML = `
   </p>
 `;
 
-const sideEl = document.querySelector('#side');
+const sideButtons = [...document.querySelectorAll('.side-icon')];
 const shotEl = document.querySelector('#shot');
+let sideId = 'B';
 const canvas = document.querySelector('#stage');
 const ctx = canvas.getContext('2d');
 const metaEl = document.querySelector('#meta');
 const aimEl = document.querySelector('#aim');
 const rypEl = document.querySelector('#ryp');
 const frameHelpEl = document.querySelector('#frameHelp');
-
-for (const s of SIDES) {
-  const opt = document.createElement('option');
-  opt.value = s.id;
-  opt.textContent = s.label;
-  sideEl.appendChild(opt);
-}
 
 for (const t of getTechniqueOptions()) {
   const opt = document.createElement('option');
@@ -86,7 +98,6 @@ for (const t of getTechniqueOptions()) {
   shotEl.appendChild(opt);
 }
 
-sideEl.value = 'B';
 shotEl.value = 'dropStall';
 
 let progress = 0;
@@ -104,7 +115,16 @@ const player = createPlayer({
 });
 
 function current() {
-  return getTechnique(sideEl.value, shotEl.value);
+  return getTechnique(sideId, shotEl.value);
+}
+
+function setSide(next) {
+  sideId = next;
+  for (const btn of sideButtons) {
+    const on = btn.dataset.side === sideId;
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.classList.toggle('on', on);
+  }
 }
 
 function syncPanels() {
@@ -264,36 +284,42 @@ function render() {
   }
 }
 
-function reload(keepProgress = false) {
+function playPath() {
+  document.querySelector('#play').textContent = 'Playing…';
+  player.play();
+}
+
+function reload(keepProgress = false, autoplay = false) {
   player.stop();
   document.querySelector('#play').textContent = 'Play path';
   syncPanels();
   progress = keepProgress ? progress : 0;
   resizeCanvas();
   render();
+  if (autoplay) playPath();
 }
 
 document.querySelector('#play').addEventListener('click', () => {
-  document.querySelector('#play').textContent = 'Playing…';
-  player.play();
+  playPath();
 });
 
 document.querySelector('#reset').addEventListener('click', () => {
   reload(false);
 });
 
-sideEl.addEventListener('change', () => reload(false));
-shotEl.addEventListener('change', () => reload(false));
+for (const btn of sideButtons) {
+  btn.addEventListener('click', () => {
+    if (btn.dataset.side === sideId) return;
+    setSide(btn.dataset.side);
+    reload(false, true);
+  });
+}
+shotEl.addEventListener('change', () => reload(false, true));
 
 window.addEventListener('resize', () => {
   resizeCanvas();
   render();
 });
 
-reload(false);
-
-// Auto-play once so phone users see motion immediately
-requestAnimationFrame(() => {
-  document.querySelector('#play').textContent = 'Playing…';
-  player.play();
-});
+setSide('B');
+reload(false, true);

@@ -84,12 +84,45 @@ body {
   gap: 6px;
 }
 
-.field label {
+.field label,
+.field-label {
   font-size: 0.78rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--muted);
+}
+
+.side-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.side-icon {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px 6px 10px;
+  background: #fff;
+  color: #5a6b7d;
+  border: 1px solid var(--line);
+}
+
+.side-icon svg {
+  width: 42px;
+  height: 42px;
+}
+
+.side-icon span {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.side-icon.on {
+  background: #fff3df;
+  color: #b56c10;
+  border-color: #f0a030;
 }
 
 select {
