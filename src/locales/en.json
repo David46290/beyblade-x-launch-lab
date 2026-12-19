@@ -1,0 +1,202 @@
+{
+  "docTitle": "Beyblade X Launch Lab",
+  "docDescription": "Beyblade X launch technique trajectory demo for B side and X side.",
+  "title": "Beyblade X Launch Lab",
+  "subtitle": "Pick a side and shot. Replay the post-landing path with shooter-frame RYP cues.",
+  "langSwitch": "Switch language",
+  "langSwitchTo": "Switch to Traditional Chinese",
+  "langCode": "中",
+  "controlsLabel": "Launch controls",
+  "stadiumSide": "Stadium side",
+  "bSide": "B side",
+  "xSide": "X side",
+  "bSideAria": "B side",
+  "xSideAria": "X side",
+  "shotTechnique": "Shot technique",
+  "playPath": "Play path",
+  "replayPath": "Replay path",
+  "playing": "Playing…",
+  "reset": "Reset",
+  "canvasLabel": "Stadium trajectory canvas",
+  "legendBey": "Bey / trail",
+  "legendRail": "On rail / dash",
+  "legendStall": "Stall / park",
+  "legendFrame": "Orange YOU = shooter · teal arrow = shooter +Z",
+  "stanceLanding": "Stance & landing",
+  "side": "Side",
+  "sideValue": "{side} Side",
+  "technique": "Technique",
+  "landing": "Landing",
+  "stance": "Stance",
+  "rypTitle": "Launcher RYP",
+  "rypBadge": "reflex sight",
+  "roll": "Roll",
+  "yaw": "Yaw",
+  "pitch": "Pitch",
+  "sightAria": "Roll yaw pitch reflex sight",
+  "rollAxis": "ROLL",
+  "sightKey": "Circle ends = roll (toward stall +) · horizontal bead = yaw (toward Extreme +) · vertical bead = pitch (up +).",
+  "frameOrigin": "Origin at shooter on the selected side.",
+  "axisX": "into center",
+  "axisY": "sky",
+  "axisZPos": "stall / cat ears",
+  "axisZNeg": "Extreme",
+  "sentenceEnd": ".",
+  "handB": "B side uses the left-hand rule, so +Z (stall) is your left",
+  "handX": "X side uses the right-hand rule, so +Z (stall) is your right",
+  "rypSigns": "Roll + tilts toward stall. Yaw + turns toward Extreme. Pitch + is nose up.",
+  "player": "Player",
+  "opponentRail": "opponent rail · +X",
+  "stallPosZ": "stall / cat ears · +Z",
+  "extremeNegZ": "Extreme / over · −Z",
+  "landingGridAria": "Landing grid {x}, {z}",
+  "footer": "Paths are stylized teaching models for Xtreme Stadium geometry — not physics sims. RYP sight: roll tilts toward stall when positive, yaw turns toward Extreme when positive, pitch nose-up is +. +Z is stall on both sides. X side uses the right-hand rule; B side uses the left-hand rule.",
+  "ryp": {
+    "handLh": "LH",
+    "handRh": "RH",
+    "rollB": "CCW, tilt toward stall +",
+    "rollX": "CW, tilt toward stall +",
+    "yawB": "right, toward Extreme +",
+    "yawX": "left, toward Extreme +",
+    "pitchDir": "nose up +",
+    "roll": "{sign}° about +X ({hand}: {dir})",
+    "yaw": "{sign}° about +Y ({hand}: {dir})",
+    "pitch": "{sign}° about +Z ({hand}: {dir})"
+  },
+  "bands": {
+    "x": {
+      "XP": "almost on the opponent rail",
+      "P": "past center, toward the opponent rail",
+      "M": "around stadium center",
+      "N": "your half, clear of your rail",
+      "XN": "almost on your own rail"
+    },
+    "z": {
+      "XP": "almost at the cat ears / stall zone",
+      "P": "toward stall, clear of the ears",
+      "M": "mid bowl between stall and Extreme",
+      "N": "toward Extreme / over, clear of the pocket",
+      "XN": "almost at Extreme / over pocket"
+    }
+  },
+  "canvas": {
+    "extreme": "EXTREME",
+    "over": "OVER",
+    "catEars": "CAT EARS",
+    "stall": "+Z STALL",
+    "ext": "−Z EXT",
+    "you": "YOU"
+  },
+  "techniques": {
+    "flat": {
+      "label": "Flat Launch",
+      "B": {
+        "stance": "Stand center-rear of B side. Launcher aimed at stadium center (+X). Keep the grip level.",
+        "aimNote": "Land near mid-floor. Expect an early X-rail bite and aggressive dash — high self-KO risk."
+      },
+      "X": {
+        "stance": "Center-rear of X side. Level launcher toward center (+X in shooter frame).",
+        "aimNote": "Short rail budget. Flat max-power often self-Extremes — use sparingly."
+      }
+    },
+    "forwardTilt": {
+      "label": "Forward Tilt",
+      "B": {
+        "stance": "Center-rear B. Tip the launcher forward into the bowl before the rip.",
+        "aimNote": "Bey winds up first, then finds the rail later — safer attack cadence than flat."
+      },
+      "X": {
+        "stance": "Mid X. Forward tip to delay the first bite on the short rail.",
+        "aimNote": "Winds before committing. Preferred X-side attack baseline vs pure flat."
+      }
+    },
+    "backwardTilt": {
+      "label": "Backward Tilt",
+      "B": {
+        "stance": "Center-rear B. Tip the launcher back (pitch up) so the bit kisses the floor edged.",
+        "aimNote": "Opposite wind-up bias vs forward tilt; useful for delaying the first rail ride."
+      },
+      "X": {
+        "stance": "Mid X with pitch up. Lets the bey stand up before hunting rail.",
+        "aimNote": "Control option when flat keeps pocketing you from X."
+      }
+    },
+    "dropStall": {
+      "label": "Drop / Stall Launch",
+      "B": {
+        "stance": "Shift body toward mid-to-upper B. Point slightly toward the stall end (+Z / your Left).",
+        "aimNote": "Classic B-side stall: land on the upper platform / cat-ear approach and park briefly."
+      },
+      "X": {
+        "stance": "Lower-to-mid X body line, but aim the drop toward the stall shelf (+Z = your Right).",
+        "aimNote": "Park on the +Z cat-ear / dead space after a short skim. Core X-side survival tech."
+      }
+    },
+    "reverseX": {
+      "label": "Reverse X / Short Reverse X",
+      "B": {
+        "stance": "Upper B. Aim so the bey can catch rail and ride opposite the usual dash direction.",
+        "aimNote": "From B this is a long reverse ride into the +Z stall shelf — great vs early attackers."
+      },
+      "X": {
+        "stance": "Upper X near the Extreme-adjacent pocket. Slight forward tip; point back along the rail.",
+        "aimNote": "Short Reverse X: reverse ride, then hover on the top shelf (+Z). X-side staple."
+      }
+    },
+    "inverseX": {
+      "label": "Inverse X",
+      "B": {
+        "stance": "Lower B, closer to Extreme. Point between Extreme pocket and the far over-finish line.",
+        "aimNote": "Evasive rail skim near Extreme (−Z / your Right); less “park”, more “dodge then re-enter”."
+      },
+      "X": {
+        "stance": "Upper X by the Extreme pocket. Aim between Extreme and the B-side over-finish.",
+        "aimNote": "Evasive rail line toward Extreme (−Z / your Left); good when you need movement without a center plant."
+      }
+    },
+    "slingshot": {
+      "label": "Slingshot / Reverse Slingshot",
+      "B": {
+        "stance": "Lower-to-mid B. Land just inside a pocket lip so the bey rebounds into a full rail run.",
+        "aimNote": "B-side strength: longer usable rail. Clean entry → full Extreme Dash cycle."
+      },
+      "X": {
+        "stance": "Lower X. Land tight to the X-line lip — precision matters more than on B.",
+        "aimNote": "Usable Extreme Dash from X, but entry must be near the rail edge or it fizzles."
+      }
+    },
+    "windUp": {
+      "label": "Wind-Up Launch",
+      "B": {
+        "stance": "Mid B. Drop on the inner-ring outer edge, not the rail itself.",
+        "aimNote": "Spiral/coil toward the X-line, then bite. Side disadvantage is smaller with this pattern."
+      },
+      "X": {
+        "stance": "Mid X. Same idea as B: inner-ring outer edge, then spiral onto the line.",
+        "aimNote": "Best “erase X-side disadvantage” pattern for many builds."
+      }
+    },
+    "centerShot": {
+      "label": "Center Shot",
+      "B": {
+        "stance": "Dead-center rear of B. Vertical-ish drop into the flat mid bowl.",
+        "aimNote": "Stamina / defense default. Minimize rail contact; hold center presence."
+      },
+      "X": {
+        "stance": "Center-rear X. Vertical drop into mid — almost side-agnostic.",
+        "aimNote": "Stamina/defense comfort pick when you do not need rail tricks from X."
+      }
+    },
+    "tungstenDrop": {
+      "label": "Tungsten Drop",
+      "B": {
+        "stance": "Upper B. Aggressive forward tip aimed at the far upper corner shelf.",
+        "aimNote": "Hard drop into the top-corner “safe” zone, then fall in for a smash — avoid early rail."
+      },
+      "X": {
+        "stance": "From X, backward-ish tip toward the top stall corner (your Right / shooter +Z).",
+        "aimNote": "Cross-stadium tungsten: fly to the upper corner, hover, then dive in."
+      }
+    }
+  }
+}

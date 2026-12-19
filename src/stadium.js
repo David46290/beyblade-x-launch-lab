@@ -1,5 +1,16 @@
 /** Draw Xtreme-style stadium in stadium coords: x∈[-1,1], z∈[-1,1]. */
 
+const FONT = '"Segoe UI", "WenQuanYi Micro Hei", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+
+const DEFAULT_COPY = {
+  extreme: 'EXTREME',
+  over: 'OVER',
+  catEars: 'CAT EARS',
+  stall: '+Z STALL',
+  ext: '−Z EXT',
+  you: 'YOU',
+};
+
 export function createProjector(canvas, padding = 28) {
   const w = Math.max(1, canvas.clientWidth);
   const h = Math.max(1, canvas.clientHeight);
@@ -25,7 +36,7 @@ export function createProjector(canvas, padding = 28) {
   };
 }
 
-export function drawStadium(ctx, proj, { side, trail = [] }) {
+export function drawStadium(ctx, proj, { side, trail = [], copy = DEFAULT_COPY }) {
   const { w, h, toScreen } = proj;
 
   ctx.clearRect(0, 0, w, h);
@@ -79,24 +90,24 @@ export function drawStadium(ctx, proj, { side, trail = [] }) {
   drawRail(ctx, proj);
 
   // Extreme pocket (-Z)
-  drawPocket(ctx, toScreen(0, -0.92), bowlSize * 0.11, '#c45c3a', 'EXTREME');
+  drawPocket(ctx, toScreen(0, -0.92), bowlSize * 0.11, '#c45c3a', copy.extreme);
 
   // Over finishes (approx)
-  drawPocket(ctx, toScreen(-0.72, -0.55), bowlSize * 0.07, '#6b7c8f', 'OVER');
-  drawPocket(ctx, toScreen(0.72, -0.55), bowlSize * 0.07, '#6b7c8f', 'OVER');
+  drawPocket(ctx, toScreen(-0.72, -0.55), bowlSize * 0.07, '#6b7c8f', copy.over);
+  drawPocket(ctx, toScreen(0.72, -0.55), bowlSize * 0.07, '#6b7c8f', copy.over);
 
   // Cat ears / stall shelves (+Z)
-  drawCatEars(ctx, proj);
+  drawCatEars(ctx, proj, copy);
 
   // Side labels (inset from shooter marker)
   label(ctx, toScreen(-0.82, 0.18), 'B', side === 'B');
   label(ctx, toScreen(0.82, 0.18), 'X', side === 'X');
   // +Z is stall / cat ears on both sides
-  label(ctx, toScreen(0, 0.92), '+Z STALL', false, 11);
-  label(ctx, toScreen(0, -0.78), '−Z EXT', false, 11);
+  label(ctx, toScreen(0, 0.92), copy.stall, false, 11);
+  label(ctx, toScreen(0, -0.58), copy.ext, false, 11);
 
   // Shooter marker
-  drawShooter(ctx, proj, side);
+  drawShooter(ctx, proj, side, copy);
 
   // Trail
   if (trail.length > 1) {
@@ -167,7 +178,7 @@ function drawRail(ctx, proj) {
   ctx.stroke();
 }
 
-function drawCatEars(ctx, proj) {
+function drawCatEars(ctx, proj, copy) {
   const { toScreen } = proj;
   const tl = toScreen(-1, 1);
   const br = toScreen(1, -1);
@@ -185,9 +196,9 @@ function drawCatEars(ctx, proj) {
   }
   const mid = toScreen(0, 0.88);
   ctx.fillStyle = 'rgba(240,160,48,0.85)';
-  ctx.font = `600 10px "Segoe UI", system-ui, sans-serif`;
+  ctx.font = `600 10px ${FONT}`;
   ctx.textAlign = 'center';
-  ctx.fillText('CAT EARS', mid.sx, mid.sy - r * 1.6);
+  ctx.fillText(copy.catEars, mid.sx, mid.sy - r * 1.6);
 }
 
 function drawPocket(ctx, p, r, color, text) {
@@ -198,13 +209,13 @@ function drawPocket(ctx, p, r, color, text) {
   ctx.fill();
   ctx.globalAlpha = 1;
   ctx.fillStyle = '#fff';
-  ctx.font = `700 ${Math.max(8, r * 0.45)}px "Segoe UI", system-ui, sans-serif`;
+  ctx.font = `700 ${Math.max(8, r * 0.45)}px ${FONT}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, p.sx, p.sy);
 }
 
-function drawShooter(ctx, proj, side) {
+function drawShooter(ctx, proj, side, copy) {
   const { toScreen } = proj;
   // Sit outside the bowl so YOU does not collide with B/X side labels.
   const p = toScreen(side === 'B' ? -1.22 : 1.22, 0);
@@ -212,18 +223,20 @@ function drawShooter(ctx, proj, side) {
   ctx.arc(p.sx, p.sy, 11, 0, Math.PI * 2);
   ctx.fillStyle = '#f0a030';
   ctx.fill();
+
+  // Start arrows at the marker edge so the shooter label stays readable.
+  const tip = toScreen(side === 'B' ? -0.78 : 0.78, 0);
+  const xAng = Math.atan2(tip.sy - p.sy, tip.sx - p.sx);
+  arrow(ctx, p.sx + Math.cos(xAng) * 12, p.sy + Math.sin(xAng) * 12, tip.sx, tip.sy, '#e8eef6');
+  const zTip = toScreen(side === 'B' ? -1.22 : 1.22, 0.42);
+  const zAng = Math.atan2(zTip.sy - p.sy, zTip.sx - p.sx);
+  arrow(ctx, p.sx + Math.cos(zAng) * 12, p.sy + Math.sin(zAng) * 12, zTip.sx, zTip.sy, '#7fd4de');
+
   ctx.fillStyle = '#1a2332';
-  ctx.font = '700 9px "Segoe UI", system-ui, sans-serif';
+  ctx.font = `700 9px ${FONT}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('YOU', p.sx, p.sy);
-
-  // +X arrow toward center
-  const tip = toScreen(side === 'B' ? -0.78 : 0.78, 0);
-  arrow(ctx, p.sx, p.sy, tip.sx, tip.sy, '#e8eef6');
-  // +Z arrow toward stall on both sides
-  const zTip = toScreen(side === 'B' ? -1.22 : 1.22, 0.42);
-  arrow(ctx, p.sx, p.sy, zTip.sx, zTip.sy, '#7fd4de');
+  ctx.fillText(copy.you, p.sx, p.sy);
 }
 
 function arrow(ctx, x0, y0, x1, y1, color) {
@@ -245,7 +258,7 @@ function arrow(ctx, x0, y0, x1, y1, color) {
 
 function label(ctx, p, text, active, size = 14) {
   ctx.fillStyle = active ? '#f0a030' : 'rgba(255,255,255,0.7)';
-  ctx.font = `${active ? 800 : 600} ${size}px "Segoe UI", system-ui, sans-serif`;
+  ctx.font = `${active ? 800 : 600} ${size}px ${FONT}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, p.sx, p.sy);
