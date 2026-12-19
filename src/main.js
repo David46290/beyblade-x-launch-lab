@@ -167,12 +167,12 @@ function syncPanels() {
 
 function renderLandingBands(axes) {
   if (!axes) return '';
-  const xCols = LANDING_BANDS;
-  const zRows = [...LANDING_BANDS].reverse();
-  const cells = zRows
-    .map((z) =>
-      xCols
-        .map((x) => {
+  const zCols = LANDING_BANDS;
+  const xRows = [...LANDING_BANDS].reverse();
+  const cells = xRows
+    .map((x) =>
+      zCols
+        .map((z) => {
           const on = x === axes.x && z === axes.z;
           return `<span class="land-cell${on ? ' on' : ''}" title="(${x}, ${z})">${on ? '●' : ''}</span>`;
         })
@@ -183,16 +183,19 @@ function renderLandingBands(axes) {
     <div class="land">
       <div class="land-coord">(${axes.x}, ${axes.z})</div>
       <div class="land-grid-wrap">
-        <span class="land-axis land-z-pos">stall / cat ears · +Z</span>
-        <div class="land-x-labels">${xCols.map((x) => `<span>${x}</span>`).join('')}</div>
-        <div class="land-z-labels">${zRows.map((z) => `<span>${z}</span>`).join('')}</div>
+        <span class="land-axis land-x-pos">opponent rail · +X</span>
+        <div class="land-z-labels">${zCols.map((z) => `<span>${z}</span>`).join('')}</div>
+        <div class="land-x-labels">${xRows.map((x) => `<span>${x}</span>`).join('')}</div>
         <div class="land-grid" role="img" aria-label="Landing grid ${axes.x}, ${axes.z}">
           ${cells}
         </div>
-        <span class="land-axis land-z-neg">Extreme / over · −Z</span>
-        <div class="land-x-ends">
-          <span class="land-axis">own rail · −X</span>
-          <span class="land-axis">opponent rail · +X</span>
+        <span class="land-axis land-x-neg">−X</span>
+        <div class="land-player" aria-label="玩家位置">
+          ${zCols.map((z) => `<span class="${z === 'M' ? 'on' : ''}">${z === 'M' ? '玩家位置' : ''}</span>`).join('')}
+        </div>
+        <div class="land-z-ends">
+          <span class="land-axis">Extreme / over · −Z</span>
+          <span class="land-axis">stall / cat ears · +Z</span>
         </div>
       </div>
       <p class="land-hint">X ${axes.x} · ${axes.xHint}<br/>Z ${axes.z} · ${axes.zHint}</p>
