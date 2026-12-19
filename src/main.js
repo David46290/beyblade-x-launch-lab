@@ -57,7 +57,7 @@ app.innerHTML = `
 
   <p class="footer-note">
     Paths are stylized teaching models for Xtreme Stadium geometry — not physics sims.
-    RYP sight: roll on the circle (CW +), yaw on the horizontal (left +), pitch on the vertical (down +).
+    RYP sight: roll on the circle (CW +), yaw on the horizontal (left +), pitch on the vertical (up +).
     Shooter +Z is Extreme on B side and stall on X side.
   </p>
 `;
@@ -146,7 +146,7 @@ function syncPanels() {
   `;
 }
 
-/** Reflex-sight RYP: circle=roll, horizontal=yaw (left+), vertical=pitch (down+). */
+/** Reflex-sight RYP: circle=roll, horizontal=yaw (left+), vertical=pitch (up+). */
 function renderRypSight(ryp) {
   const clamp = (v, max = 40) => Math.max(-max, Math.min(max, v));
   const roll = clamp(ryp.roll);
@@ -157,7 +157,7 @@ function renderRypSight(ryp) {
   // Map ±40° onto reticle travel (px in viewBox units).
   const travel = 34;
   const yawX = -((yaw / 40) * travel); // left = +
-  const pitchY = (pitch / 40) * travel; // down = +
+  const pitchY = -((pitch / 40) * travel); // up = + (nose up)
   // SVG rotate is clockwise-positive; +roll: top→Q1, bottom→Q3.
   const rollDeg = roll;
 
@@ -183,8 +183,8 @@ function renderRypSight(ryp) {
         <!-- Axis cues -->
         <text x="22" y="96" class="sight-tag">Y+</text>
         <text x="168" y="96" class="sight-tag">Y−</text>
-        <text x="104" y="24" class="sight-tag">P−</text>
-        <text x="104" y="186" class="sight-tag">P+</text>
+        <text x="104" y="24" class="sight-tag">P+</text>
+        <text x="104" y="186" class="sight-tag">P−</text>
         <text x="100" y="14" text-anchor="middle" class="sight-tag roll-label">ROLL</text>
 
         <!-- Roll diameter + endpoints (0° = vertical; +rotates CW) -->
@@ -212,7 +212,7 @@ function renderRypSight(ryp) {
         <li><span class="dot pitch"></span><strong>Pitch</strong> ${f.pitch}</li>
       </ul>
       <p class="sight-key note">
-        Circle ends = roll (CW +) · horizontal bead = yaw (left +) · vertical bead = pitch (down +).
+        Circle ends = roll (CW +) · horizontal bead = yaw (left +) · vertical bead = pitch (up +).
       </p>
     </div>
   `;
