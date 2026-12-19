@@ -58,8 +58,8 @@ app.innerHTML = `
 
   <p class="footer-note">
     Paths are stylized teaching models for Xtreme Stadium geometry — not physics sims.
-    RYP sight: roll on the circle (CW +), yaw on the horizontal (left +), pitch on the vertical (up +).
-    Shooter +Z is Extreme on B side and stall on X side.
+    RYP sight: roll tilts toward stall when positive, yaw turns toward Extreme when positive, pitch nose-up is +.
+    +Z is stall on both sides. X side uses the right-hand rule; B side uses the left-hand rule.
   </p>
 `;
 
@@ -131,17 +131,17 @@ function syncPanels() {
   `;
   aimEl.textContent = technique.aimNote;
 
-  rypEl.innerHTML = renderRypSight(technique.ryp);
+  rypEl.innerHTML = renderRypSight(technique.ryp, technique.side);
 
-  const zMeaning =
+  const hand =
     technique.side === 'B'
-      ? '<code>+Z</code> Extreme (your right) · <code>−Z</code> stall (your left)'
-      : '<code>+Z</code> stall (your right) · <code>−Z</code> Extreme (your left)';
+      ? 'B side uses the left-hand rule, so +Z (stall) is your left'
+      : 'X side uses the right-hand rule, so +Z (stall) is your right';
   frameHelpEl.innerHTML = `
     Origin at shooter on the selected side.<br/>
-    <code>+X</code> into center · <code>+Y</code> sky · ${zMeaning}.<br/>
-    RYP positives follow the right-hand rule about those axes.
-    Landing uses a separate frame: +X toward the opponent rail, +Z toward stall / cat ears.
+    <code>+X</code> into center · <code>+Y</code> sky · <code>+Z</code> stall / cat ears · <code>−Z</code> Extreme.<br/>
+    ${hand}.<br/>
+    Roll + tilts toward stall. Yaw + turns toward Extreme. Pitch + is nose up.
   `;
 }
 
@@ -164,20 +164,25 @@ function renderLandingBands(axes) {
     </div>`;
 }
 
-/** Reflex-sight RYP: circle=roll, horizontal=yaw (left+), vertical=pitch (up+). */
-function renderRypSight(ryp) {
+/** Reflex-sight RYP. Positive roll tilts toward stall; positive yaw turns toward Extreme. */
+function renderRypSight(ryp, sideId) {
   const clamp = (v, max = 40) => Math.max(-max, Math.min(max, v));
   const roll = clamp(ryp.roll);
   const yaw = clamp(ryp.yaw);
   const pitch = clamp(ryp.pitch);
-  const f = formatRyp(ryp);
+  const f = formatRyp(ryp, sideId);
+  const bSide = sideId === 'B';
 
   // Map ±40° onto reticle travel (px in viewBox units).
   const travel = 34;
-  const yawX = -((yaw / 40) * travel); // left = +
+  // X: left yaw +. B: right yaw +.
+  const yawX = (bSide ? 1 : -1) * ((yaw / 40) * travel);
   const pitchY = -((pitch / 40) * travel); // up = + (nose up)
-  // SVG rotate is clockwise-positive; +roll: top→Q1, bottom→Q3.
-  const rollDeg = roll;
+  // SVG rotate is clockwise-positive. X +roll is CW; B +roll is CCW.
+  const rollDeg = bSide ? -roll : roll;
+  const yawPlus = bSide ? 'Y+' : 'Y+';
+  const yawPlusX = bSide ? 168 : 22;
+  const yawMinusX = bSide ? 22 : 168;
 
   return `
     <div class="sight-wrap">
@@ -199,13 +204,13 @@ function renderRypSight(ryp) {
         <circle cx="100" cy="100" r="2.5" fill="#1a2332"/>
 
         <!-- Axis cues -->
-        <text x="22" y="96" class="sight-tag">Y+</text>
-        <text x="168" y="96" class="sight-tag">Y−</text>
+        <text x="${yawPlusX}" y="96" class="sight-tag">${yawPlus}</text>
+        <text x="${yawMinusX}" y="96" class="sight-tag">Y−</text>
         <text x="104" y="24" class="sight-tag">P+</text>
         <text x="104" y="186" class="sight-tag">P−</text>
         <text x="100" y="14" text-anchor="middle" class="sight-tag roll-label">ROLL</text>
 
-        <!-- Roll diameter + endpoints (0° = vertical; +rotates CW) -->
+        <!-- Roll diameter + endpoints. +roll tilts toward stall. -->
         <g transform="rotate(${rollDeg} 100 100)">
           <line x1="100" y1="48" x2="100" y2="152" stroke="#d8891f" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.7"/>
           <circle cx="100" cy="48" r="5.5" fill="#d8891f" stroke="#1a2332" stroke-width="1"/>
@@ -230,7 +235,7 @@ function renderRypSight(ryp) {
         <li><span class="dot pitch"></span><strong>Pitch</strong> ${f.pitch}</li>
       </ul>
       <p class="sight-key note">
-        Circle ends = roll (CW +) · horizontal bead = yaw (left +) · vertical bead = pitch (up +).
+        Circle ends = roll (toward stall +) · horizontal bead = yaw (toward Extreme +) · vertical bead = pitch (up +).
       </p>
     </div>
   `;

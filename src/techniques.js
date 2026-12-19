@@ -3,20 +3,20 @@
  *   B side = left edge, X side = right edge
  *   Extreme pocket = bottom, Stall / cat-ears = top
  *
- * Shooter frame (origin at shooter; +X/+Y fixed, +Z is side-dependent):
+ * Shooter frame (origin at shooter; same landmark meaning on both sides):
  *   +X = toward stadium center
  *   +Y = up (sky)
- *   +Z = lateral axis chosen so each side keeps a consistent right-hand RYP:
- *        B side → Extreme pocket (shooter's right)
- *        X side → stall / cat-ears (shooter's right)
- *   −Z = opposite lateral:
- *        B side → stall / cat-ears (shooter's left)
- *        X side → Extreme pocket (shooter's left)
+ *   +Z = toward stall / cat ears
+ *   −Z = toward Extreme / over pocket
  *
- * Landing zones Left / Middle / Right are from the shooter's view.
- * RYP positive angles follow the right-hand rule about those axes:
- *   roll + = tip toward +Z (right); yaw + = turn toward −Z (left);
- *   pitch + = nose up.
+ * Handedness so that +Z stays on the stall side while facing +X with +Y up:
+ *   X side → right-hand rule (+Z is the shooter's right)
+ *   B side → left-hand rule  (+Z is the shooter's left)
+ *
+ * RYP positives under that handedness:
+ *   roll + = tilt toward stall (B counterclockwise, X clockwise)
+ *   yaw + = turn toward Extreme (B right, X left)
+ *   pitch + = nose up on both sides
  * Degrees are approximate community cues, not official specs.
  */
 
@@ -82,7 +82,7 @@ const B = {
     landingZone: 'Middle',
     stance: 'Center-rear B. Tip the launcher forward into the bowl before the rip.',
     aimNote: 'Bey winds up first, then finds the rail later — safer attack cadence than flat.',
-    ryp: { roll: 6, yaw: 4, pitch: -18 },
+    ryp: { roll: -6, yaw: -4, pitch: -18 },
     path: path(
       { x: -0.5, z: 0.12, t: 0 },
       { x: -0.25, z: 0.22, t: 0.18 },
@@ -97,7 +97,7 @@ const B = {
     landingZone: 'Middle',
     stance: 'Center-rear B. Tip the launcher back (pitch up) so the bit kisses the floor edged.',
     aimNote: 'Opposite wind-up bias vs forward tilt; useful for delaying the first rail ride.',
-    ryp: { roll: -4, yaw: -2, pitch: 16 },
+    ryp: { roll: 4, yaw: 2, pitch: 16 },
     path: path(
       { x: -0.52, z: -0.05, t: 0 },
       { x: -0.28, z: -0.18, t: 0.2 },
@@ -110,9 +110,9 @@ const B = {
   },
   dropStall: {
     landingZone: 'Left',
-    stance: 'Shift body toward mid-to-upper B. Point slightly toward the stall end (−Z / your Left).',
+    stance: 'Shift body toward mid-to-upper B. Point slightly toward the stall end (+Z / your Left).',
     aimNote: 'Classic B-side stall: land on the upper platform / cat-ear approach and park briefly.',
-    ryp: { roll: -8, yaw: 18, pitch: 12 },
+    ryp: { roll: 8, yaw: -18, pitch: 12 },
     path: path(
       { x: -0.48, z: 0.35, t: 0 },
       { x: -0.3, z: 0.55, t: 0.2 },
@@ -126,8 +126,8 @@ const B = {
   reverseX: {
     landingZone: 'Left',
     stance: 'Upper B. Aim so the bey can catch rail and ride opposite the usual dash direction.',
-    aimNote: 'From B this is a long reverse ride into the −Z stall shelf — great vs early attackers.',
-    ryp: { roll: 10, yaw: 22, pitch: -14 },
+    aimNote: 'From B this is a long reverse ride into the +Z stall shelf — great vs early attackers.',
+    ryp: { roll: -10, yaw: -22, pitch: -14 },
     path: path(
       { x: -0.4, z: 0.45, t: 0 },
       { x: -0.15, z: 0.55, t: 0.15, onRail: true },
@@ -141,8 +141,8 @@ const B = {
   inverseX: {
     landingZone: 'Right',
     stance: 'Lower B, closer to Extreme. Point between Extreme pocket and the far over-finish line.',
-    aimNote: 'Evasive rail skim near Extreme (+Z / your Right); less “park”, more “dodge then re-enter”.',
-    ryp: { roll: 14, yaw: -16, pitch: -12 },
+    aimNote: 'Evasive rail skim near Extreme (−Z / your Right); less “park”, more “dodge then re-enter”.',
+    ryp: { roll: -14, yaw: 16, pitch: -12 },
     path: path(
       { x: -0.45, z: -0.35, t: 0 },
       { x: -0.15, z: -0.55, t: 0.2, onRail: true },
@@ -157,7 +157,7 @@ const B = {
     landingZone: 'Middle',
     stance: 'Lower-to-mid B. Land just inside a pocket lip so the bey rebounds into a full rail run.',
     aimNote: 'B-side strength: longer usable rail. Clean entry → full Extreme Dash cycle.',
-    ryp: { roll: 8, yaw: -10, pitch: -10 },
+    ryp: { roll: -8, yaw: 10, pitch: -10 },
     path: path(
       { x: -0.55, z: -0.25, t: 0 },
       { x: -0.35, z: -0.4, t: 0.12 },
@@ -172,7 +172,7 @@ const B = {
     landingZone: 'Middle',
     stance: 'Mid B. Drop on the inner-ring outer edge, not the rail itself.',
     aimNote: 'Spiral/coil toward the X-line, then bite. Side disadvantage is smaller with this pattern.',
-    ryp: { roll: 2, yaw: 6, pitch: -6 },
+    ryp: { roll: -2, yaw: -6, pitch: -6 },
     path: path(
       { x: -0.35, z: 0.15, t: 0 },
       { x: -0.15, z: 0.35, t: 0.15 },
@@ -201,7 +201,7 @@ const B = {
     landingZone: 'Left',
     stance: 'Upper B. Aggressive forward tip aimed at the far upper corner shelf.',
     aimNote: 'Hard drop into the top-corner “safe” zone, then fall in for a smash — avoid early rail.',
-    ryp: { roll: -12, yaw: 20, pitch: -22 },
+    ryp: { roll: 12, yaw: -20, pitch: -22 },
     path: path(
       { x: -0.35, z: 0.4, t: 0 },
       { x: 0.05, z: 0.7, t: 0.22, stall: true },
@@ -382,22 +382,22 @@ export function getTechnique(sideId, techniqueId) {
   };
 }
 
-export function formatRyp(ryp) {
+export function formatRyp(ryp, sideId) {
   const sign = (n) => (n > 0 ? `+${n}` : `${n}`);
+  const hand = sideId === 'B' ? 'LH' : 'RH';
+  const rollDir = sideId === 'B' ? 'CCW, tilt toward stall +' : 'CW, tilt toward stall +';
+  const yawDir = sideId === 'B' ? 'right, toward Extreme +' : 'left, toward Extreme +';
   return {
-    roll: `${sign(ryp.roll)}° about +X (RH: tip toward +Z / right +)`,
-    yaw: `${sign(ryp.yaw)}° about +Y (RH: turn toward −Z / left +)`,
-    pitch: `${sign(ryp.pitch)}° about +Z (RH: nose up +)`,
+    roll: `${sign(ryp.roll)}° about +X (${hand}: ${rollDir})`,
+    yaw: `${sign(ryp.yaw)}° about +Y (${hand}: ${yawDir})`,
+    pitch: `${sign(ryp.pitch)}° about +Z (${hand}: nose up +)`,
   };
 }
 
 /** Shooter-relative zone → shooter-frame Z + stadium landmark */
 export function zoneHint(sideId, zone) {
-  if (sideId === 'B') {
-    if (zone === 'Left') return 'Shooter −Z · stall / cat-ears';
-    if (zone === 'Right') return 'Shooter +Z · Extreme pocket';
-    return 'Stadium mid (center bowl)';
-  }
+  if (zone === 'Left' && sideId === 'B') return 'Shooter +Z · stall / cat-ears';
+  if (zone === 'Right' && sideId === 'B') return 'Shooter −Z · Extreme pocket';
   if (zone === 'Left') return 'Shooter −Z · Extreme pocket';
   if (zone === 'Right') return 'Shooter +Z · stall / cat-ears';
   return 'Stadium mid (center bowl)';
