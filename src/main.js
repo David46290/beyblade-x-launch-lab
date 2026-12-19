@@ -167,20 +167,35 @@ function syncPanels() {
 
 function renderLandingBands(axes) {
   if (!axes) return '';
-  const row = (axis, band, hint) => `
-    <div class="land-row">
-      <strong>${axis}</strong>
-      <div class="land-scale" aria-label="${axis} landing ${band}">
-        ${LANDING_BANDS.map(
-          (id) => `<span class="${id === band ? 'on' : ''}">${id}</span>`,
-        ).join('')}
-      </div>
-      <span class="land-hint">${band} · ${hint}</span>
-    </div>`;
+  const xCols = LANDING_BANDS;
+  const zRows = [...LANDING_BANDS].reverse();
+  const cells = zRows
+    .map((z) =>
+      xCols
+        .map((x) => {
+          const on = x === axes.x && z === axes.z;
+          return `<span class="land-cell${on ? ' on' : ''}" title="(${x}, ${z})">${on ? '●' : ''}</span>`;
+        })
+        .join(''),
+    )
+    .join('');
   return `
     <div class="land">
-      ${row('X', axes.x, axes.xHint)}
-      ${row('Z', axes.z, axes.zHint)}
+      <div class="land-coord">(${axes.x}, ${axes.z})</div>
+      <div class="land-grid-wrap">
+        <span class="land-axis land-z-pos">stall / cat ears · +Z</span>
+        <div class="land-x-labels">${xCols.map((x) => `<span>${x}</span>`).join('')}</div>
+        <div class="land-z-labels">${zRows.map((z) => `<span>${z}</span>`).join('')}</div>
+        <div class="land-grid" role="img" aria-label="Landing grid ${axes.x}, ${axes.z}">
+          ${cells}
+        </div>
+        <span class="land-axis land-z-neg">Extreme / over · −Z</span>
+        <div class="land-x-ends">
+          <span class="land-axis">own rail · −X</span>
+          <span class="land-axis">opponent rail · +X</span>
+        </div>
+      </div>
+      <p class="land-hint">X ${axes.x} · ${axes.xHint}<br/>Z ${axes.z} · ${axes.zHint}</p>
     </div>`;
 }
 
